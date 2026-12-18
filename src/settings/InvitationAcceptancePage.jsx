@@ -3,8 +3,8 @@ import { Alert, Button, Container, Stack, Typography } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCatch } from '../reactHelper';
 import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import SettingsMenu from './components/SettingsMenu';
 
 const InvitationAcceptancePage = () => {
   const navigate = useNavigate();
@@ -30,7 +30,9 @@ const InvitationAcceptancePage = () => {
           {token && !accepted && (
             <>
               <Typography>Accept this invitation to join the TRAKL customer account.</Typography>
-              <Button variant="contained" onClick={handleAccept}>Accept invitation</Button>
+              <Button variant="contained" onClick={handleAccept}>
+                Accept invitation
+              </Button>
             </>
           )}
           {accepted && (

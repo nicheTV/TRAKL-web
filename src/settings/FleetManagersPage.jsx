@@ -1,4 +1,5 @@
 import { useReducer, useState } from 'react';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import {
   Alert,
   Button,
@@ -19,12 +20,11 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { useAsyncTask, useCatch } from '../reactHelper';
 import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import useSettingsStyles from './common/useSettingsStyles';
+import SettingsMenu from './components/SettingsMenu';
 
 const createInvitationUrl = (token) => {
   const url = new URL(document.baseURI);
@@ -52,11 +52,13 @@ const FleetManagersPage = () => {
         setAccess('denied');
         return;
       }
+
       const context = await contextResponse.json();
       if (context.customerType !== 'FLEET' || context.role !== 'FLEET_OWNER') {
         setAccess('denied');
         return;
       }
+
       setAccess('owner');
       const response = await fetchOrThrow('api/trakl/fleet/managers', { signal });
       setManagers(await response.json());
@@ -102,6 +104,7 @@ const FleetManagersPage = () => {
     if (!permissionTarget || !reason.trim()) {
       return;
     }
+
     setSaving(true);
     try {
       await fetchOrThrow(
@@ -130,11 +133,12 @@ const FleetManagersPage = () => {
         {access === 'owner' && (
           <Stack spacing={3}>
             <Typography variant="h5">Fleet managers</Typography>
-            <Alert severity="info">
-              Manager permissions are separate. Vehicle-command authority does not grant operator
-              administration. TRAKL command dispatch remains safety-gated and is not activated by
-              this permission alone.
+            <Alert severity="warning">
+              Vehicle-command authority is separate from operator administration. Granting it
+              records the owner’s delegation, but TRAKL command dispatch remains disabled until
+              vehicle-safety and hardware checks are activated.
             </Alert>
+
             <Stack spacing={2}>
               <Typography variant="h6">Invite a manager</Typography>
               <TextField
@@ -162,12 +166,28 @@ const FleetManagersPage = () => {
                 Create invitation
               </Button>
             </Stack>
+
             {invitation && (
-              <Alert severity="success" action={<Button onClick={handleCopyInvitation}><ContentCopyIcon fontSize="small" /> Copy</Button>}>
-                Invitation created for {invitation.email}. Expires {new Date(invitation.expiresAt).toLocaleString()}.
-                <TextField value={invitation.url} fullWidth size="small" margin="normal" InputProps={{ readOnly: true }} />
+              <Alert
+                severity="success"
+                action={
+                  <Button onClick={handleCopyInvitation} startIcon={<ContentCopyIcon />}>
+                    Copy
+                  </Button>
+                }
+              >
+                Invitation created for {invitation.email}. Expires{' '}
+                {new Date(invitation.expiresAt).toLocaleString()}.
+                <TextField
+                  value={invitation.url}
+                  fullWidth
+                  size="small"
+                  margin="normal"
+                  InputProps={{ readOnly: true }}
+                />
               </Alert>
             )}
+
             <Stack spacing={1}>
               <Typography variant="h6">Current managers</Typography>
               {managers.length === 0 ? (
@@ -203,9 +223,17 @@ const FleetManagersPage = () => {
           </Stack>
         )}
       </Container>
-      <Dialog open={Boolean(permissionTarget)} onClose={closePermissionDialog} fullWidth maxWidth="sm">
+
+      <Dialog
+        open={Boolean(permissionTarget)}
+        onClose={closePermissionDialog}
+        fullWidth
+        maxWidth="sm"
+      >
         <DialogTitle>
-          {permissionTarget?.enabled ? 'Grant vehicle-command authority' : 'Revoke vehicle-command authority'}
+          {permissionTarget?.enabled
+            ? 'Grant vehicle-command authority'
+            : 'Revoke vehicle-command authority'}
         </DialogTitle>
         <DialogContent>
           <Typography sx={{ mb: 2 }}>
@@ -223,8 +251,14 @@ const FleetManagersPage = () => {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={closePermissionDialog} disabled={saving}>Cancel</Button>
-          <Button onClick={handleSavePermission} disabled={saving || !reason.trim()} variant="contained">
+          <Button onClick={closePermissionDialog} disabled={saving}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSavePermission}
+            disabled={saving || !reason.trim()}
+            variant="contained"
+          >
             Confirm
           </Button>
         </DialogActions>
