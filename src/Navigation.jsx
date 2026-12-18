@@ -14,6 +14,8 @@ const CombinedReportPage = lazy(() => import('./reports/CombinedReportPage'));
 const PositionsReportPage = lazy(() => import('./reports/PositionsReportPage'));
 const ServerPage = lazy(() => import('./settings/ServerPage'));
 const UsersPage = lazy(() => import('./settings/UsersPage'));
+const FleetManagersPage = lazy(() => import('./settings/FleetManagersPage'));
+const InvitationAcceptancePage = lazy(() => import('./settings/InvitationAcceptancePage'));
 const DevicePage = lazy(() => import('./settings/DevicePage'));
 const UserPage = lazy(() => import('./settings/UserPage'));
 const NotificationsPage = lazy(() => import('./settings/NotificationsPage'));
@@ -137,6 +139,7 @@ const Navigation = () => {
         <Route path="/" element={<App />}>
           <Route index element={<MainPage />} />
 
+          <Route path="accept-invitation" element={<InvitationAcceptancePage />} />
           <Route path="position/:id" element={<PositionPage />} />
           <Route path="network/:positionId" element={<NetworkPage />} />
           <Route path="event/:id" element={<EventPage />} />
@@ -186,6 +189,7 @@ const Navigation = () => {
             <Route path="preferences" element={<PreferencesPage />} />
             <Route path="server" element={<ServerPage />} />
             <Route path="users" element={<UsersPage />} />
+            <Route path="fleet-managers" element={<FleetManagersPage />} />
             <Route path="user/:id/connections" element={<UserConnectionsPage />} />
             <Route path="user/:id" element={<UserPage />} />
             <Route path="user" element={<UserPage />} />

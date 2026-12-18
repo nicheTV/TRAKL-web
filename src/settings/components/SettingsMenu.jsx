@@ -16,6 +16,7 @@ import HelpIcon from '@mui/icons-material/Help';
 import PaymentIcon from '@mui/icons-material/Payment';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import CalculateIcon from '@mui/icons-material/Calculate';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '../../common/components/LocalizationProvider';
@@ -33,6 +34,22 @@ const SettingsMenu = () => {
   const userId = useSelector((state) => state.session.user.id);
   const supportLink = useSelector((state) => state.session.server.attributes.support);
   const billingLink = useSelector((state) => state.session.user.attributes.billingLink);
+  const [fleetOwner, setFleetOwner] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('api/trakl/context', { signal: controller.signal })
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((context) => {
+        setFleetOwner(context?.customerType === 'FLEET' && context?.role === 'FLEET_OWNER');
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setFleetOwner(false);
+        }
+      });
+    return () => controller.abort();
+  }, [userId]);
 
   const features = useFeatures();
 
@@ -136,6 +153,19 @@ const SettingsMenu = () => {
           <MenuItem title={t('settingsSupport')} link={supportLink} icon={<HelpIcon />} />
         )}
       </List>
+      {fleetOwner && (
+        <>
+          <Divider />
+          <List>
+            <MenuItem
+              title="Fleet management"
+              link="/settings/fleet-managers"
+              icon={<PeopleIcon />}
+              selected={location.pathname.startsWith('/settings/fleet-managers')}
+            />
+          </List>
+        </>
+      )}
       <Divider />
       <List>
         <MenuItem
