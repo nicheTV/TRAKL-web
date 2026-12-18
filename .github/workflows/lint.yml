@@ -2,9 +2,9 @@ name: Run Lint
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, trakl-production, trakl-fleet-manager-ui ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, trakl-production ]
 
 jobs:
   lint:
