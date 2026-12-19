@@ -41,7 +41,10 @@ const SettingsMenu = () => {
     fetch('api/trakl/context', { signal: controller.signal })
       .then(async (response) => (response.ok ? response.json() : null))
       .then((context) => {
-        setFleetAccess(context?.customerType === 'FLEET' && ['FLEET_OWNER', 'FLEET_MANAGER'].includes(context?.role));
+        setFleetAccess(
+          context?.customerType === 'FLEET'
+          && ['FLEET_OWNER', 'FLEET_MANAGER'].includes(context?.role),
+        );
       })
       .catch((error) => {
         if (error.name !== 'AbortError') {
