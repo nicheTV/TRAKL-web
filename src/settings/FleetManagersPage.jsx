@@ -164,6 +164,10 @@ const FleetManagersPage = () => {
                 }
                 label="Allow this manager to invite and remove fleet operators"
               />
+              <Typography variant="body2" color="text.secondary">
+                This delegation does not activate the fleet operator service. Operator
+                invitations remain subject to TRAKL enablement and an active service entitlement.
+              </Typography>
               <FormControlLabel
                 control={
                   <Checkbox
