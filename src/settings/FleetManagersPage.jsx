@@ -113,7 +113,9 @@ const FleetManagersPage = () => {
 
     setSaving(true);
     try {
-      const permissionUrl = `api/trakl/fleet/managers/${permissionTarget.manager.membershipId}/${permissionTarget.capability}`;
+      const { membershipId } = permissionTarget.manager;
+      const { capability } = permissionTarget;
+      const permissionUrl = `api/trakl/fleet/managers/${membershipId}/${capability}`;
       await fetchOrThrow(permissionUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
