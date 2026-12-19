@@ -39,6 +39,7 @@ const FleetManagersPage = () => {
   const [access, setAccess] = useState('loading');
   const [managers, setManagers] = useState([]);
   const [email, setEmail] = useState('');
+  const [operatorAdminEnabled, setOperatorAdminEnabled] = useState(false);
   const [vehicleCommandEnabled, setVehicleCommandEnabled] = useState(false);
   const [invitation, setInvitation] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -72,11 +73,12 @@ const FleetManagersPage = () => {
       const response = await fetchOrThrow('api/trakl/fleet/managers/invitations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, vehicleCommandEnabled }),
+        body: JSON.stringify({ email, operatorAdminEnabled, vehicleCommandEnabled }),
       });
       const created = await response.json();
       setInvitation({ ...created, url: createInvitationUrl(created.token) });
       setEmail('');
+      setOperatorAdminEnabled(false);
       setVehicleCommandEnabled(false);
       reload();
     } finally {
@@ -88,8 +90,8 @@ const FleetManagersPage = () => {
     await navigator.clipboard.writeText(invitation.url);
   });
 
-  const openPermissionDialog = (manager, enabled) => {
-    setPermissionTarget({ manager, enabled });
+  const openPermissionDialog = (manager, capability, enabled) => {
+    setPermissionTarget({ manager, capability, enabled });
     setReason('');
   };
 
@@ -108,7 +110,7 @@ const FleetManagersPage = () => {
     setSaving(true);
     try {
       await fetchOrThrow(
-        `api/trakl/fleet/managers/${permissionTarget.manager.membershipId}/vehicle-command`,
+        `api/trakl/fleet/managers/${permissionTarget.manager.membershipId}/${permissionTarget.capability}`,
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -148,6 +150,15 @@ const FleetManagersPage = () => {
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 fullWidth
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={operatorAdminEnabled}
+                    onChange={(event) => setOperatorAdminEnabled(event.target.checked)}
+                  />
+                }
+                label="Allow this manager to invite and remove fleet operators"
               />
               <FormControlLabel
                 control={
@@ -198,6 +209,7 @@ const FleetManagersPage = () => {
                     <TableRow>
                       <TableCell>Manager</TableCell>
                       <TableCell>Email</TableCell>
+                      <TableCell>Operator administration</TableCell>
                       <TableCell>Vehicle-command authority</TableCell>
                     </TableRow>
                   </TableHead>
@@ -208,9 +220,21 @@ const FleetManagersPage = () => {
                         <TableCell>{manager.email}</TableCell>
                         <TableCell>
                           <Switch
+                            checked={manager.operatorAdminEnabled}
+                            onChange={(event) =>
+                              openPermissionDialog(
+                                manager, 'operator-administration', event.target.checked,
+                              )
+                            }
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Switch
                             checked={manager.vehicleCommandEnabled}
                             onChange={(event) =>
-                              openPermissionDialog(manager, event.target.checked)
+                              openPermissionDialog(
+                                manager, 'vehicle-command', event.target.checked,
+                              )
                             }
                           />
                         </TableCell>
@@ -232,8 +256,12 @@ const FleetManagersPage = () => {
       >
         <DialogTitle>
           {permissionTarget?.enabled
-            ? 'Grant vehicle-command authority'
-            : 'Revoke vehicle-command authority'}
+            ? `Grant ${permissionTarget?.capability === 'operator-administration'
+              ? 'operator-administration'
+              : 'vehicle-command'} authority`
+            : `Revoke ${permissionTarget?.capability === 'operator-administration'
+              ? 'operator-administration'
+              : 'vehicle-command'} authority`}
         </DialogTitle>
         <DialogContent>
           <Typography sx={{ mb: 2 }}>
