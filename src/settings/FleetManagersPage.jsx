@@ -231,9 +231,7 @@ const FleetManagersPage = () => {
                           <Switch
                             checked={manager.operatorAdministrationEnabled}
                             onChange={(event) =>
-                              openPermissionDialog(
-                                manager, 'operator-administration', event.target.checked,
-                              )
+                              openPermissionDialog(manager, 'operator-administration', event.target.checked)
                             }
                           />
                         </TableCell>
@@ -241,9 +239,7 @@ const FleetManagersPage = () => {
                           <Switch
                             checked={manager.vehicleCommandEnabled}
                             onChange={(event) =>
-                              openPermissionDialog(
-                                manager, 'vehicle-command', event.target.checked,
-                              )
+                              openPermissionDialog(manager, 'vehicle-command', event.target.checked)
                             }
                           />
                         </TableCell>
