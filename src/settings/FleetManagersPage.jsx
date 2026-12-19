@@ -224,7 +224,7 @@ const FleetManagersPage = () => {
                         <TableCell>{manager.email}</TableCell>
                         <TableCell>
                           <Switch
-                            checked={manager.operatorAdminEnabled}
+                            checked={manager.operatorAdministrationEnabled}
                             onChange={(event) =>
                               openPermissionDialog(
                                 manager, 'operator-administration', event.target.checked,
