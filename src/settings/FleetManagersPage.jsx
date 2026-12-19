@@ -102,6 +102,10 @@ const FleetManagersPage = () => {
     }
   };
 
+  const permissionLabel = permissionTarget?.capability === 'operator-administration'
+    ? 'operator-administration'
+    : 'vehicle-command';
+
   const handleSavePermission = useCatch(async () => {
     if (!permissionTarget || !reason.trim()) {
       return;
@@ -256,12 +260,8 @@ const FleetManagersPage = () => {
       >
         <DialogTitle>
           {permissionTarget?.enabled
-            ? `Grant ${permissionTarget?.capability === 'operator-administration'
-              ? 'operator-administration'
-              : 'vehicle-command'} authority`
-            : `Revoke ${permissionTarget?.capability === 'operator-administration'
-              ? 'operator-administration'
-              : 'vehicle-command'} authority`}
+            ? `Grant ${permissionLabel} authority`
+            : `Revoke ${permissionLabel} authority`}
         </DialogTitle>
         <DialogContent>
           <Typography sx={{ mb: 2 }}>
