@@ -117,11 +117,10 @@ const FleetManagersPage = () => {
       const { capability } = permissionTarget;
       const permissionUrl = `api/trakl/fleet/managers/${membershipId}/${capability}`;
       await fetchOrThrow(permissionUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ enabled: permissionTarget.enabled, reason: reason.trim() }),
-        },
-      );
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: permissionTarget.enabled, reason: reason.trim() }),
+      });
       setPermissionTarget(null);
       setReason('');
       reload();
@@ -231,7 +230,11 @@ const FleetManagersPage = () => {
                           <Switch
                             checked={manager.operatorAdministrationEnabled}
                             onChange={(event) =>
-                              openPermissionDialog(manager, 'operator-administration', event.target.checked)
+                              openPermissionDialog(
+                                manager,
+                                'operator-administration',
+                                event.target.checked,
+                              )
                             }
                           />
                         </TableCell>
