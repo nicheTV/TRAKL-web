@@ -34,18 +34,18 @@ const SettingsMenu = () => {
   const userId = useSelector((state) => state.session.user.id);
   const supportLink = useSelector((state) => state.session.server.attributes.support);
   const billingLink = useSelector((state) => state.session.user.attributes.billingLink);
-  const [fleetOwner, setFleetOwner] = useState(false);
+  const [fleetAccess, setFleetAccess] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     fetch('api/trakl/context', { signal: controller.signal })
       .then(async (response) => (response.ok ? response.json() : null))
       .then((context) => {
-        setFleetOwner(context?.customerType === 'FLEET' && context?.role === 'FLEET_OWNER');
+        setFleetAccess(context?.customerType === 'FLEET' && ['FLEET_OWNER', 'FLEET_MANAGER'].includes(context?.role));
       })
       .catch((error) => {
         if (error.name !== 'AbortError') {
-          setFleetOwner(false);
+          setFleetAccess(false);
         }
       });
     return () => controller.abort();
@@ -153,7 +153,7 @@ const SettingsMenu = () => {
           <MenuItem title={t('settingsSupport')} link={supportLink} icon={<HelpIcon />} />
         )}
       </List>
-      {fleetOwner && (
+      {fleetAccess && (
         <>
           <Divider />
           <List>
