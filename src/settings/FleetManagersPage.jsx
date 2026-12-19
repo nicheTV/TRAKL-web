@@ -113,9 +113,8 @@ const FleetManagersPage = () => {
 
     setSaving(true);
     try {
-      await fetchOrThrow(
-        `api/trakl/fleet/managers/${permissionTarget.manager.membershipId}/${permissionTarget.capability}`,
-        {
+      const permissionUrl = `api/trakl/fleet/managers/${permissionTarget.manager.membershipId}/${permissionTarget.capability}`;
+      await fetchOrThrow(permissionUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ enabled: permissionTarget.enabled, reason: reason.trim() }),
